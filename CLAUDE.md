@@ -14,9 +14,10 @@ of the real table is the specification for the layout. Both are summarised in
 
 - **CPU:** 6809 at 1.79 MHz (6309 build is ~29% faster)
 - **Screen:** 320x200, 16 colours from 64, double buffered
-- **Frame rate:** the game runs at a steady 30 Hz (two video fields per tick).
-  Physics constants are tuned for that rate, so a change to the object count
-  that drops it to 20 Hz will visibly slow the ball down.
+- **Frame rate:** about 30 Hz in play, two video fields a tick. That is not a
+  setting -- the engine runs as fast as the work allows -- and the physics
+  constants are quoted per tick, so the rate is a unit rather than a finish.
+  See "The frame budget" below.
 - **Sound:** CPU-driven 6-bit DAC at 2 kHz
 
 ## Build
@@ -265,6 +266,52 @@ leaves the descriptors alone — did not rebuild either of them, and an
 incremental build shipped whichever half happened to be stale. The rules now
 depend on the images and on the generated headers as well. `make clean` is
 still the way out if the two ever get out of step.
+
+## The frame budget
+
+The engine does not run at a fixed rate. It draws as fast as the work allows
+and tells the objects how many 60 Hz fields went past, in `Obj_MotionFactor` --
+fields elapsed minus two, so nought means 30 Hz and minus one means 60.
+
+Sixty is reachable, but not with a table on the screen. The game-over screen is
+a still picture and a banner, and it measured 50.3 Hz before that banner grew
+and 41.7 Hz after. The table in play sits at about 31.8. That gap is the budget:
+almost all of it goes on drawing.
+
+**Nothing in this game reads `Obj_MotionFactor`.** `GRAVITY` is fourteen 8.8
+pixels *a tick*, not a second, and every other speed is quoted the same way, so
+the tick rate is not a detail of how smooth the game looks -- it is the unit.
+Drop to 20 Hz and the ball visibly slows; run at 60 and it doubles. A change
+that costs frames changes the game, not just the picture. (`sequencer.h` does
+read it, to keep a tempo when frames drop, but this game ships no music and
+never includes it.)
+
+Three things have actually cost frames here, and one habit is needed to see
+any of them.
+
+- **Measure the screen that does not depend on luck.** The in-play figure
+  swings about a hertz on where the ball happened to go, so two runs of the
+  same build disagree and a real regression hides in the noise. The game-over
+  screen is static and repeatable, and both are worth quoting. `flashTimer`
+  lives in `GameGlobals` and `playtest.lua` traces it as `tick=`; the rate is
+  `60 * dtick / dframe`.
+- **Objects should publish, not search.** The launcher and the spring each
+  called a `findBall()` that walked the whole current object table, every tick,
+  to read one byte. 30.6 Hz became 27.9. Publishing the byte in `GameGlobals`
+  as `launcherPull` and deleting the walk gave 31.8 -- better than before
+  either object existed. The table is short, the walk looked harmless, and it
+  was three percent of the frame.
+- **The cheapest draw is the one that does not happen.** A sprite that is
+  opaque across the same box every frame needs no background saved *and* no
+  redrawing until what it shows changes. A counter set to `BUFFERS` on each
+  change covers both: paint it into each of the two buffers, then sit at
+  `OBJECT_UPDATE_ACTIVE` and do nothing. The volcano was the largest sprite on
+  the screen, redrawn identically every tick; it now draws on one tick in
+  fifty-six. `06-lava.c` and `02-flipper.c` are the two to copy.
+- **Opaque pixels cost twice.** They set how much straight-line 6809
+  `sprite2asm.py` emits and how long that code takes to run, so a sprite is
+  expensive to load and expensive to draw for the same reason. The size half is
+  the one that fails silently -- see below.
 
 ## Sprites are compiled code
 
@@ -587,6 +634,16 @@ and `BallObjectState`. Reordering a struct field silently makes the trace lie:
 reading `cooldown` while believing it to be `pull` once sent a perfectly
 healthy launcher to be debugged for half an hour. If a traced value looks
 impossible, check the offsets before the game.
+
+**Find an effect by differencing frames, never by predicting which frame will
+show it.** Snapshots are saved every 45 frames and the flashes are on their own
+periods, so the two alias: sampling a 32-tick flash at 45-frame intervals
+returned the same phase eleven times running, and the score read-out was
+written up as broken twice before the method changed. Hash the region across
+every frame of a run and count how many distinct images come back -- two
+alternating is a flash working. The same trick found the stuck lava sprite:
+dump the pixels and search the sprite sheets for that exact pattern, rather
+than reasoning about which object it might have been.
 
 Being suspicious of the harness pays generally. Two "bugs" in this game turned
 out to be the driver: the plunger that would not fire (the driver released the
