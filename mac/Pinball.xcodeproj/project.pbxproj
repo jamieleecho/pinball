@@ -179,6 +179,9 @@
 		BC1F4F2D2C94ED8AF4BF8A28 /* table_data.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = table_data.h; path = ../game/objects/table_data.h; sourceTree = SOURCE_ROOT; };
 		D24365165B5F168E0124FA4C /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Pinball/main.m; sourceTree = SOURCE_ROOT; };
 		517BF0BCF8B7BE16C91AD5EF /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = D24365165B5F168E0124FA4C /* main.m */; };
+		93C2B4E25EE71A8F890CB9DF /* DSSceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = DSSceneDelegate.m; path = Pinball/DSSceneDelegate.m; sourceTree = SOURCE_ROOT; };
+		9D2C7BDB885C0F7AF03EED5D /* DSSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 93C2B4E25EE71A8F890CB9DF /* DSSceneDelegate.m */; };
+		5B1BCE3CCA24DBE67551F424 /* DSSceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = DSSceneDelegate.h; path = Pinball/DSSceneDelegate.h; sourceTree = SOURCE_ROOT; };
 		5033E57538CEC179E8BD9D1A /* Pinball-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pinball-Info.plist"; path = "Pinball-Info.plist"; sourceTree = SOURCE_ROOT; };
 		1068111ACF869460673A8E03 /* Pinball.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Pinball.entitlements; path = Pinball/Pinball.entitlements; sourceTree = SOURCE_ROOT; };
 		C0CE92D971D7C83A0CB14B2E /* Actions.sks */ = {isa = PBXFileReference; lastKnownFileType = file.sks; name = Actions.sks; path = dynosprite/src/Actions.sks; sourceTree = SOURCE_ROOT; };
@@ -550,6 +553,8 @@
 			isa = PBXGroup;
 			children = (
 				D24365165B5F168E0124FA4C /* main.m */,
+				93C2B4E25EE71A8F890CB9DF /* DSSceneDelegate.m */,
+				5B1BCE3CCA24DBE67551F424 /* DSSceneDelegate.h */,
 				5033E57538CEC179E8BD9D1A /* Pinball-Info.plist */,
 				1068111ACF869460673A8E03 /* Pinball.entitlements */,
 			);
@@ -720,6 +725,7 @@
 				94D5069E527D31E898FA121C /* 08-fly.c in Sources */,
 				0DE6BB41E4FE2C97D143781B /* 01-table.c in Sources */,
 				517BF0BCF8B7BE16C91AD5EF /* main.m in Sources */,
+				9D2C7BDB885C0F7AF03EED5D /* DSSceneDelegate.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

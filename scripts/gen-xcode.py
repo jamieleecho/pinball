@@ -454,8 +454,12 @@ def build():
     ]
 
     # --- application shell --------------------------------------------------
-    app_refs = [p.add_source("Pinball/main.m")]
+    app_refs = [
+        p.add_source("Pinball/main.m"),
+        p.add_source("Pinball/DSSceneDelegate.m"),
+    ]
     app_support = [
+        p.file_ref("Pinball/DSSceneDelegate.h"),
         p.file_ref("Pinball-Info.plist"),
         p.file_ref("Pinball/Pinball.entitlements"),
     ]
