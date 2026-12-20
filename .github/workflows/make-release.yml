@@ -13,10 +13,18 @@ jobs:
       - name: Build the 6809 disk image
         run: make all RELEASE=1
 
+      # The listings map every address back to a source line, which is what
+      # turns the PC in an SWI register dump from the field into a cause.
+      # They are only valid for the exact build that made this disk.
+      - name: Bundle the 6809 listings
+        run: tar czf build/PBAL6809-listings.tgz -C build list
+
       - uses: actions/upload-artifact@v4
         with:
           name: 6809-dsk-image
-          path: build/*.DSK
+          path: |
+            build/*.DSK
+            build/*-listings.tgz
           retention-days: 1
 
   build-6309-dsk-image:
@@ -28,10 +36,18 @@ jobs:
       - name: Build the 6309 disk image
         run: make all RELEASE=1 CPU=6309
 
+      # The listings map every address back to a source line, which is what
+      # turns the PC in an SWI register dump from the field into a cause.
+      # They are only valid for the exact build that made this disk.
+      - name: Bundle the 6309 listings
+        run: tar czf build/PBAL6309-listings.tgz -C build list
+
       - uses: actions/upload-artifact@v4
         with:
           name: 6309-dsk-image
-          path: build/*.DSK
+          path: |
+            build/*.DSK
+            build/*-listings.tgz
           retention-days: 1
 
   build-macos:
@@ -79,7 +95,7 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "./6809-dsk-image/*.DSK,./6309-dsk-image/*.DSK,./mac-app/*.tgz"
+          artifacts: "./6809-dsk-image/*.DSK,./6309-dsk-image/*.DSK,./6809-dsk-image/*-listings.tgz,./6309-dsk-image/*-listings.tgz,./mac-app/*.tgz"
           allowUpdates: true
           draft: true
           name: "${{ format('{0} {1}', env.REPO_NAME, env.RELEASE_TAG) }}"
