@@ -553,7 +553,10 @@ Three workflows, modelled on the sibling projects:
 
 - `build.yml` — asset-integrity check plus both CPU builds, a headless MAME
   playtest of a full game, and the Mac build.
-- `make-release.yml` — both disk images and the Mac app onto a draft release.
+- `make-release.yml` — both disk images and the Mac app onto a draft release,
+  plus `PBAL6809-listings.tgz` and `PBAL6309-listings.tgz`: the `build/list/`
+  from the build that made each disk. A crash report from the field is a PC in
+  an SWI dump, and only the listing from that exact build can name the line.
 - `bump-version.yml` — bumps `package.json`, tags, and triggers the release.
 
 Points worth remembering:
