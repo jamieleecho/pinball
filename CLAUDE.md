@@ -159,8 +159,9 @@ and only the fraction is kept in object state — see `addPos()` in
 ## The engine is no longer pristine
 
 `engine/` came across from space-bandits untouched, and everything else here
-still is, but `engine/menu.asm` now differs.  The menu is drawn entirely by the
-engine and offers no hook, so there was nowhere else to put the changes.
+still is, but `engine/menu.asm` and `engine/main.asm` now differ.  The menu is
+drawn entirely by the engine and offers no hook, so there was nowhere else to
+put the changes.
 
 The rows moved down off the box art and the values moved right to line up.
 Each row's position appeared four times -- label, value, erase and redraw --
@@ -176,14 +177,25 @@ setting that works.  Hiding a row closes its gap: `MenuRowY` is derived from
 how many rows survive, so the block stays centred on the same part of the
 splash, and the start message loses its mention of the joystick button.
 
+`main.asm` fixes a crash on a Multi-Pak.  `System_InitHardware` saves `$FF7F`
+and writes `$00`, which its comment calls disconnecting the slots but which
+actually *selects slot 1*; every disk access is meant to restore the saved
+value first with `System_EnterDiskMode`.  The very first one -- `Disk_DirInit`
+at startup -- did not, so with the controller in any other slot it read an
+empty slot and trapped with `A=80` (drive not ready).  Without a Multi-Pak
+writes to `$FF7F` go nowhere, which is why it only showed up on one.  MAME
+reproduces it with `-ext multi`, which puts the controller in slot 4.
+space-bandits has the same bug.
+
 ## When something goes wrong
 
 Failures here surface a long way from their cause. These are the ones that have
 actually happened, and what they looked like.
 
-**Debug builds trap; release builds do not.** Without `RELEASE=1` the engine is
-full of `swi` instructions on failed assertions, and one paints a register dump
-across the top of the screen:
+**Debug builds trap; release builds mostly do not.** Without `RELEASE=1` the
+engine is full of `swi` instructions on failed assertions, and one paints a
+register dump across the top of the screen. A disk error traps in either build
+(`System_CallDSKCON`), with the FDC status in `A`:
 
 ```
 SWI  Error (PC=328B DP=20)
